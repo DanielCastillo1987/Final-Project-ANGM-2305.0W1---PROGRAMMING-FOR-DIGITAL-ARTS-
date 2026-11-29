@@ -46,7 +46,7 @@ pygame.display.set_caption('Tic Tac Toe AI')
 board = np.zeros((Board_Rows, Board_cols))
 Move_history = []
 Max_Pieces = 6
-Max_Depth = 6
+Max_Depth = 12
 
 Wins_To_Take_Series = 3 
 series_wins = {1: 0, 2: 0} 
@@ -164,7 +164,7 @@ def check_win(player, check_board=board):
             return True
     return False
 
-def minimax(minimax_board, depth, is_maximizing, history):
+def minimax(minimax_board, depth, is_maximizing, history, alpha=-1000, beta=1000):
      if check_win(2, minimax_board):
           return float('inf')
      elif check_win(1, minimax_board):
@@ -174,6 +174,22 @@ def minimax(minimax_board, depth, is_maximizing, history):
           return 0
 
      if is_maximizing:
+          candidates = []
+          for row in range(Board_Rows):
+               for col in range(Board_cols):
+                    if minimax_board[row][col] == 0:
+                         test = minimax_board.copy()
+                         test[row][col] = 2
+                         if check_win(2, test):
+                              candidates.append((2, row, col))
+                              continue
+                         test[row][col] = 1
+                         if check_win(1, test):
+                              candidates.append((1, row, col))
+                         else:
+                               candidates.append((0, row, col))
+          candidates.sort(reverse=True)
+
           best_score = -1000
           for row in range(Board_Rows):
                for col in range(Board_cols):
@@ -184,22 +200,42 @@ def minimax(minimax_board, depth, is_maximizing, history):
                          if len(new_history) > Max_Pieces:
                               old_r, old_c = new_history.pop(0)
                               new_board[old_r][old_c] = 0
-                         score = minimax(new_board, depth + 1, False, new_history)
+                         score = minimax(new_board, depth + 1, False, new_history, alpha, beta)
                          best_score = max(score, best_score)
+                         alpha = max(alpha, best_score)
+                         if beta <= alpha:
+                              break
           return best_score
      else:
-          best_score = 1000
+          candidates = []
           for row in range(Board_Rows):
                for col in range(Board_cols):
                     if minimax_board[row][col] == 0:
+                         test = minimax_board.copy()
+                         test[row][col] = 1
+                         if check_win(1, test):
+                              candidates.append((2, row, col))
+                              continue
+                         test[row][col] = 2
+                         if check_win(2, test):
+                              candidates.append((1, row, col))
+                         else:
+                               candidates.append((0, row, col))
+          candidates.sort(reverse=True)
+          
+          best_score = 1000
+          for _, row, col in candidates:
                          new_board = minimax_board.copy()
                          new_board[row][col] = 1
                          new_history = history + [(row, col)]
                          if len(new_history) > Max_Pieces:
                               old_r, old_c = new_history.pop(0)
                               new_board[old_r][old_c] = 0 
-                         score = minimax(new_board, depth + 1, True, new_history)
+                         score = minimax(new_board, depth + 1, True, new_history, alpha, beta)
                          best_score = min(score, best_score)
+                         beta = min(beta, best_score)
+                         if beta <= alpha:
+                              break
           return best_score
 
 def best_move():
@@ -213,8 +249,9 @@ def best_move():
                   new_board[row][col] = 2
                   new_history = Move_history + [(row, col)]
                   if len(new_history) > Max_Pieces:
-                       old_r, old_c = new_history.pop(0)
-                       new_board[old_r][old_c] = 0  
+                    old_r, old_c = new_history.pop(0)
+                    new_board[old_r][old_c] = 0  
+                    
                   score = minimax(new_board, 0, False, new_history)
                   if score > best_score:
                        best_score = score
@@ -413,7 +450,7 @@ def draw_class_select():
 
      option_size = max(28, Square_size // 5)
      font2 = pygame.font.SysFont(None, option_size)
-     labels = ["1. Knight", "2. Theif", "3. Wizard", "4. John Tiktactoe",]
+     labels = ["1. Knight", "2. Thief", "3. Wizard", "4. John Tiktactoe",]
 
      start_y = Height // 2
      for i, label in enumerate(labels):
@@ -441,7 +478,7 @@ def draw_ability_hud():
           color = Yellow
           text = ability_message
      elif player_class == 4:
-          text = "No ability — just skill."
+          text = "No ability."
           color = Gray
      elif player_ability_used:
           text = "Ability used."
