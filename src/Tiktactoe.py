@@ -191,9 +191,7 @@ def minimax(minimax_board, depth, is_maximizing, history, alpha=-1000, beta=1000
           candidates.sort(reverse=True)
 
           best_score = -1000
-          for row in range(Board_Rows):
-               for col in range(Board_cols):
-                    if minimax_board[row][col] == 0:
+          for _, row, col in candidates:
                          new_board = minimax_board.copy()
                          new_board[row][col] = 2
                          new_history = history + [(row, col)]
@@ -241,21 +239,25 @@ def minimax(minimax_board, depth, is_maximizing, history, alpha=-1000, beta=1000
 def best_move():
      best_score = -1000
      move = (-1, -1)
+     fallback_move = (-1, -1)
      for row in range(Board_Rows):
         for col in range(Board_cols):
             if avaliable_square(row, col):  
              if board[row][col] == 0:
+                  if fallback_move == (-1, -1):
+                       fallback_move = (row, col)
                   new_board = board.copy() 
                   new_board[row][col] = 2
                   new_history = Move_history + [(row, col)]
                   if len(new_history) > Max_Pieces:
                     old_r, old_c = new_history.pop(0)
                     new_board[old_r][old_c] = 0  
-                    
                   score = minimax(new_board, 0, False, new_history)
                   if score > best_score:
-                       best_score = score
-                       move = (row, col)
+                    best_score = score
+                    move = (row, col)
+     if move == (-1, -1):
+           move = fallback_move
 
      if move != (-1, -1):
             place_piece(move[0], move[1], 2)
@@ -289,6 +291,36 @@ def tick_ability_effects():
                blocked_cell = None
                blocked_by = None
 
+def best_thief_swap():
+     """Try every (AI piece, human piece) swap and keep the highest-scoring one."""
+     ai_cells = [(r, c) for r in range(Board_Rows) for c in range(Board_cols) if board[r][c] == 2]
+     human_cells = [(r, c) for r in range(Board_Rows) for c in range(Board_cols) if board[r][c] == 1]
+     best_pair = (None, None)
+     best_score = -1000
+     for a in ai_cells:
+          for h in human_cells:
+               sim = board.copy()
+               sim[a[0]][a[1]] = 1
+               sim[h[0]][h[1]] = 2
+               score = minimax(sim, Max_Depth - 6, False, Move_history.copy())
+               if score > best_score:
+                    best_score = score
+                    best_pair = (a, h)
+     return best_pair
+
+def best_wizard_block():
+     """Try blocking each empty cell and keep the one that hurts the human most."""
+     empties = [(r, c) for r in range(Board_Rows) for c in range(Board_cols) if board[r][c] == 0]
+     best_cell = None
+     best_score = -1000
+     for cell in empties:
+          sim = board.copy()
+          sim[cell[0]][cell[1]] = 1
+          score = minimax(sim, Max_Depth - 6, False, Move_history.copy())
+          if score > best_score:
+               best_score = score
+               best_cell = cell
+     return best_cell
 
 def clear_expired_blocks():
      pass
@@ -297,6 +329,7 @@ def apply_ai_ability():
      global ai_ability_used, protected_cell, blocked_cell, blocked_by, protected_turns_left, blocked_turns_left
      if not ai_ability_ready():
           return
+     
      if ai_class == 1:
           ai_ability_used = True
           for cell in Move_history:
@@ -307,20 +340,17 @@ def apply_ai_ability():
                     return
           protected_cell = None
      elif ai_class == 2:
-          ai_cells = [(r, c) for r in range(Board_Rows) for c in range(Board_cols) if board[r][c] == 2]
-          human_cells = [(r, c) for r in range(Board_Rows) for c in range(Board_cols) if board[r][c] == 1]
-          if ai_cells and human_cells:
+          a, h = best_thief_swap()
+          if a is not None and h is not None:
                ai_ability_used = True
-               a = random.choice(ai_cells)
-               h = random.choice(human_cells)
                board[a[0]][a[1]] = 1
                board[h[0]][h[1]] = 2
                set_ability_message("AI Thief swapped a tile!")
      elif ai_class == 3:
-          ai_ability_used = True
-          empties = [(r, c) for r in range(Board_Rows) for c in range(Board_cols) if board[r][c] == 0]
-          if empties:
-               blocked_cell = random.choice(empties)
+          cell = best_wizard_block()
+          if cell is not None:
+               ai_ability_used = True
+               blocked_cell = cell
                blocked_by = 2
                blocked_turns_left = 2 
                set_ability_message("AI Wizard blocked a tile!")
