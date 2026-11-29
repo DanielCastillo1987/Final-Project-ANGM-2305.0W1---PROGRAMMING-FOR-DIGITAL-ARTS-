@@ -256,7 +256,7 @@ def best_move():
                   if score > best_score:
                     best_score = score
                     move = (row, col)
-     if move == (-1, -1):
+     if move == (-1, -1): 
            move = fallback_move
 
      if move != (-1, -1):
@@ -714,3 +714,5 @@ while True:
           draw_scores()
           draw_ability_hud()
      pygame.display.update()
+
+#Finished coding
