@@ -1,6 +1,6 @@
 # Final-Project-ANGM-2305.0W1---PROGRAMMING-FOR-DIGITAL-ARTS-
-Daniel Castillo-Martinez Final Project which is a tictactoe game with a twist 
-This game is shifting tiktactoe with the option to choose one of four classes against an AI opponet with the same options.
+Daniel Castillo-Martinez 
+The game of Tiktactoe with a twist, instead of a normal game of this one, has two different features. The first is how it follows the rules of shifting tiktactoe. No more than 6 pieces can exist at once when the seven piece is played the oldest one gets replaced. The second is how the player and the AI can pick one of four classes to select, each with a unique ability.
 
  GitHub repository:https://github.com/DanielCastillo1987/Final-Project-ANGM-2305.0W1---PROGRAMMING-
 FOR-DIGITAL-ARTS-.git
