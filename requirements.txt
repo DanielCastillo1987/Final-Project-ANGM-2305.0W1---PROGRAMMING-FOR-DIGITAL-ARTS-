@@ -1,0 +1,32 @@
+All Plugins I used
+
+Package            Version
+------------------ ---------
+certifi            2026.7.22
+charset-normalizer 3.5.1
+check-pfda         1.0.4
+click              8.5.0
+colorama           0.4.6
+cowsay             6.1
+decorator          4.4.2
+idna               3.19
+ImageIO            2.38.1
+imageio-ffmpeg     0.6.0
+iniconfig          2.3.0
+moviepy            1.0.3
+numpy              2.5.4
+packaging          26.3
+pillow             11.3.0
+pip                26.3
+pip_system_certs   5.3
+pluggy             1.6.0
+proglog            0.1.12
+pygame-ce          2.5.8
+Pygments           2.21.0
+pytest             9.1.1
+python-dotenv      1.2.4
+PyYAML             6.0.3
+requests           2.34.2
+setuptools         84.0.0
+tqdm               4.70.1
+urllib3            2.7.0
